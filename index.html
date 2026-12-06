@@ -87,11 +87,12 @@
       font-weight: 900;
     }
 
+    /* Top Sub Link in Black 10px */
     .poster-sub-link {
       text-align: center;
-      font-size: 13px;
-      color: #0056b3;
-      margin: 10px 0;
+      font-size: 10px;
+      color: #000000;
+      margin: 6px 0 0 0;
       font-weight: 800;
     }
 
@@ -101,6 +102,31 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+
+    /* Header Row for Class, Time, Subject (Blue Background, White Text) */
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+      font-weight: 900;
+      font-size: 14px;
+      color: #ffffff;
+      background-color: #1e3a8a;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+    .header-class {
+      width: 44px;
+      text-align: center;
+    }
+    .header-time {
+      width: 110px;
+      text-align: center;
+    }
+    .header-subject {
+      flex: 1;
+      text-align: center;
     }
 
     .class-row {
@@ -113,12 +139,18 @@
       min-height: 50px;
     }
 
+    /* Class Badge (Green Background, White Text) */
     .class-badge {
       width: 44px;
+      min-height: 50px;
       font-size: 22px;
       font-weight: 900;
       text-align: center;
-      color: #000000;
+      color: #ffffff;
+      background-color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -223,9 +255,9 @@
     </div>
 
     <div class="form-group">
-      <label for="dateSelect">Select Date:</label>
+      <label for="dateSelect">Select Date & Day:</label>
       <select id="dateSelect" onchange="renderPoster()">
-        <option value="">-- Select Date --</option>
+        <option value="">-- Select Date & Day --</option>
       </select>
     </div>
   </div>
@@ -237,9 +269,9 @@
       <div class="poster-school-name" id="outSchool">NAME OF SCHOOL</div>
       <div class="poster-exam-title" id="outExam">SECOND TERM EXAM 2026-27</div>
       <div class="poster-date-pill" id="outDateDay">08/12/2026 (ചൊവ്വ)</div>
+      <div class="poster-sub-link">www.almakthab.blogspot.com</div>
     </div>
-    <div class="poster-sub-link">www.almakthab.blogspot.com</div>
-
+ 
     <div class="row-container" id="rowContainer">
       <!-- Dynamically filled timetable rows -->
     </div>
@@ -283,20 +315,27 @@
   function populateDates() {
     const dateSelect = document.getElementById('dateSelect');
     const currentVal = dateSelect.value;
-    dateSelect.innerHTML = '<option value="">-- Select Date --</option>';
-    const uniqueDates = [...new Set(timetableData.map(item => item.date))];
-    uniqueDates.forEach(date => {
-      if(date) {
-        const option = document.createElement('option');
-        option.value = date;
-        option.textContent = date;
-        dateSelect.appendChild(option);
+    dateSelect.innerHTML = '<option value="">-- Select Date & Day --</option>';
+    
+    // Create unique date to day mapping
+    const dateMap = new Map();
+    timetableData.forEach(item => {
+      if(item.date && !dateMap.has(item.date)) {
+        dateMap.set(item.date, item.day || '');
       }
     });
-    if(uniqueDates.includes(currentVal)) {
+
+    dateMap.forEach((day, date) => {
+      const option = document.createElement('option');
+      option.value = date;
+      option.textContent = day ? `${date} (${day})` : date;
+      dateSelect.appendChild(option);
+    });
+
+    if(dateMap.has(currentVal)) {
       dateSelect.value = currentVal;
-    } else if(uniqueDates.length > 0) {
-      dateSelect.value = uniqueDates[0];
+    } else if(dateMap.size > 0) {
+      dateSelect.value = Array.from(dateMap.keys())[0];
     }
     renderPoster();
   }
@@ -331,12 +370,22 @@
 
     const filtered = timetableData.filter(item => item.date === selectedDate && selectedClasses.includes(item.classNum));
     const dayName = filtered.length > 0 ? filtered[0].day : '';
-    document.getElementById('outDateDay').textContent = `${selectedDate} (${dayName})`;
+    document.getElementById('outDateDay').textContent = dayName ? `${selectedDate} (${dayName})` : selectedDate;
 
     if (filtered.length === 0) {
       container.innerHTML = '<div style="text-align:center; padding:20px; font-weight:bold;">തിരഞ്ഞെടുത്ത ക്ലാസുകൾക്ക് ഈ ദിവസം പരീക്ഷയില്ല</div>';
       return;
     }
+
+    // Add Header Row for Class, Time, Subject
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'table-header-row';
+    headerDiv.innerHTML = `
+      <div class="header-class">Class</div>
+      <div class="header-time">Time</div>
+      <div class="header-subject">Subject</div>
+    `;
+    container.appendChild(headerDiv);
 
     filtered.forEach(row => {
       const rowDiv = document.createElement('div');
