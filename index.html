@@ -6,6 +6,12 @@
   <title>Exam Timetable Generator</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
+  
+  <!-- Google Font: Anek Malayalam (SemiCondensed) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@700&display=swap" rel="stylesheet">
+  
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -154,9 +160,9 @@
       flex-shrink: 0;
     }
 
-    /* Arrow Banner with HTML2Canvas Compatible Pure CSS Triangle Pointer */
+    /* Arrow Banner with Pure CSS Triangle Pointer */
     .arrow-banner {
-      width: 90px;
+      width: 110px;
       background: #fefc00; /* Yellow Arrow Pointer */
       padding: 4px 6px 4px 6px;
       display: flex;
@@ -182,22 +188,34 @@
       z-index: 2;
     }
 
+    /* Time Font in Arial Black */
     .arrow-time {
-      font-size: 13px;
-      font-weight: 600;
+      font-family: 'Arial Black', Gadget, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
       color: #0000ff;
       line-height: 1.2;
-      text-align: Left;
+      text-align: center;
     }
 
+    /* Dynamic Subject Font Styles */
     .subject-text {
       flex: 1;
       padding: 4px 8px;
       font-size: 14px;
-      font-weight: 600;
       color: #000000;
       text-align: center;
       word-break: break-word;
+    }
+
+    .font-malayalam {
+      font-family: 'Anek Malayalam', sans-serif;
+      font-weight: 700;
+    }
+
+    .font-english {
+      font-family: 'Arial Black', Gadget, sans-serif;
+      font-weight: 900;
     }
 
     .poster-footer {
@@ -251,7 +269,7 @@
   <div class="card">
     <div class="form-group">
       <label for="schoolNameInput">Name of School (in English):</label>
-      <input type="text" id="schoolNameInput" placeholder="ഇവിടെ സ്കൂളിന്റെ പേര് ഇംഗ്ലീഷിൽ കൊടുക്കുക" oninput="renderPoster()">
+      <input type="text" id="schoolNameInput" placeholder="സ്കൂളിന്റെ പേര് ഇംഗ്ലീഷിൽ ഇവിടെ കൊടുക്കുക" oninput="renderPoster()">
     </div>
 
     <div class="form-group">
@@ -406,6 +424,9 @@
     `;
     container.appendChild(headerDiv);
 
+    // Dynamic Font Class for Subject based on Language
+    const subjectFontClass = (medium === 'malayalam') ? 'font-malayalam' : 'font-english';
+
     filtered.forEach(row => {
       // Format 11 and 12 class numbers as +1 and +2
       let displayClass = String(row.classNum);
@@ -419,7 +440,7 @@
         <div class="arrow-banner">
           <div class="arrow-time">${row.time}</div>
         </div>
-        <div class="subject-text">${row.subject}</div>
+        <div class="subject-text ${subjectFontClass}">${row.subject}</div>
       `;
       container.appendChild(rowDiv);
     });
