@@ -37,7 +37,7 @@
     /* Small 50x50 Logo with 50% Transparency - Front Position text-free area */
     .small-logo {
       position: absolute;
-      top: 65px;
+      top: 70px;
       right: 12px;
       width: 50px;
       height: 50px;
@@ -62,13 +62,13 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       line-height: 1.2;
-      color: #000000;
+      color: #6f0404;
       text-shadow: 1px 1px 0px #ffffff;
     }
 
     /* Exam Title in Blue */
     .poster-exam-title {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 900;
       color: #1d4ed8;
       margin: 0 0 8px 0;
@@ -315,7 +315,7 @@
     selectedClasses = [...new Set(selectedClasses)].sort((a,b) => Number(a) - Number(b));
 
     document.getElementById('outSchool').textContent = schoolName;
-    document.getElementById('outExam').textContent = (medium === 'malayalam') ? 'അർദ്ധ വാർഷിക പരീക്ഷ 2026-27' : 'SECOND TERM EXAM 2026-27';
+    document.getElementById('outExam').textContent = (medium === 'malayalam') ? 'അർധ വാർഷിക പരീക്ഷ 2026-27' : 'SECOND TERM EXAM 2026-27';
 
     const dateIdx = document.getElementById('dateSelect').selectedIndex;
     document.getElementById('posterHeader').style.backgroundColor = themeHeaderColors[dateIdx % themeHeaderColors.length];
