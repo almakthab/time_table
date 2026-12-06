@@ -353,6 +353,9 @@
   }
 
   async function shareWhatsApp() {
+    const medium = document.querySelector('input[name="medium"]:checked').value;
+    const shareText = (medium === 'malayalam') ? 'നാളത്തെ പരീക്ഷ 👆🏻' : 'Tomorrow Exam 👆🏻';
+
     const poster = document.getElementById('posterArea');
     const canvas = await html2canvas(poster, { scale: 2 });
     canvas.toBlob(async (blob) => {
@@ -361,11 +364,11 @@
         await navigator.share({
           files: [file],
           title: 'Exam Timetable',
-          text: 'Tomorrow Exam 👆🏻'
+          text: shareText
         });
       } else {
         alert('വാട്സ്ആപ്പിലേക്ക് ലിങ്ക് പങ്കുവെക്കുന്നു.');
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent('Exam Timetable: https://almakthab.blogspot.com')}`);
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + '\nExam Timetable: https://almakthab.blogspot.com')}`);
       }
     });
   }
