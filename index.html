@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Timetable Generator</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 15px; background: #f1f5f9; color: #0f172a; }
+    .container { max-width: 500px; margin: 0 auto; }
+    h2 { text-align: center; color: #1e3a8a; margin-top: 0; font-size: 22px; }
+    .card { background: white; padding: 18px; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px; color: #334155; }
+    .form-group input[type="text"], .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+    .checkbox-group, .radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .checkbox-item, .radio-item { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .checkbox-item:hover, .radio-item:hover { background: #e2e8f0; }
+
+    /* Poster Card Area */
+    #posterArea {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #000000;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      position: relative;
+      padding-bottom: 16px;
+    }
+
+    /* Small 50x50 Logo with 50% Transparency - Front Position text-free area */
+    .small-logo {
+      position: absolute;
+      top: 65px;
+      right: 12px;
+      width: 50px;
+      height: 50px;
+      opacity: 0.50;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .poster-header {
+      background: #e2e8f0; /* Dynamic header background color per day */
+      text-align: center;
+      padding: 16px 12px 12px;
+      border-bottom: 2px solid #000;
+      transition: background 0.3s;
+    }
+
+    /* School Name in Black & Red */
+    .poster-school-name {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+      color: #000000;
+      text-shadow: 1px 1px 0px #ffffff;
+    }
+
+    /* Exam Title in Blue */
+    .poster-exam-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #1d4ed8;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+    }
+
+    /* Date and Day in Red */
+    .poster-date-pill {
+      background: #ffffff;
+      color: #dc2626;
+      border: 2px solid #dc2626;
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .poster-sub-link {
+      text-align: center;
+      font-size: 13px;
+      color: #0056b3;
+      margin: 10px 0;
+      font-weight: 800;
+    }
+
+    /* Rows Matching Template */
+    .row-container {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .class-row {
+      display: flex;
+      align-items: center;
+      border: 2px solid #000000;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+      min-height: 50px;
+    }
+
+    .class-badge {
+      width: 44px;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      color: #0000ff;
+      flex-shrink: 0;
+    }
+
+    .arrow-banner {
+      width: 110px;
+      background: #ffff00; /* Yellow Arrow Pointer */
+      clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
+      padding: 4px 14px 4px 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex-shrink: 0;
+      min-height: 46px;
+    }
+
+    .arrow-time {
+      font-size: 13px;
+      font-weight: 600;
+      color: #000000;
+      line-height: 1.2;
+    }
+
+    .subject-text {
+      flex: 1;
+      padding: 4px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #6f0404;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .poster-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 15px;
+      margin-top: 10px;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .qr-img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .external-link-card {
+      text-align: center;
+      margin-top: 15px;
+      padding: 12px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .external-link-card a {
+      color: #2563eb;
+      font-weight: bold;
+      font-size: 15px;
+      text-decoration: underline;
+    }
+
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-green { background: #16a34a; color: white; }
+    .btn:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2> Day-wise Exam Timetable</h2>
+
+  <div class="card">
+    <div class="form-group">
+      <label for="schoolNameInput">Name of School (in English):</label>
+      <input type="text" id="schoolNameInput" placeholder="ഇവിടെ സ്കൂളിന്റെ പേര് ഇംഗ്ലീഷിൽ കൊടുക്കുക" oninput="renderPoster()">
+    </div>
+
+    <div class="form-group">
+      <label>Timetable Language:</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="medium" value="malayalam" checked onchange="fetchData()"> Malayalam</label>
+        <label class="radio-item"><input type="radio" name="medium" value="english" onchange="fetchData()"> English</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Select Classes:</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox" value="1,2,3,4" class="cls-check" checked onchange="renderPoster()"> LP (1 മുതൽ 4 വരെ)</label>
+        <label class="checkbox-item"><input type="checkbox" value="1,2,3,4,5" class="cls-check" onchange="renderPoster()"> LP (1 മുതൽ 5 വരെ)</label>
+        <label class="checkbox-item"><input type="checkbox" value="5,6,7" class="cls-check" checked onchange="renderPoster()"> UP (5 മുതൽ 7 വരെ)</label>
+        <label class="checkbox-item"><input type="checkbox" value="8,9,10" class="cls-check" checked onchange="renderPoster()"> HS (8 മുതൽ 10 വരെ)</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="dateSelect">Select Date:</label>
+      <select id="dateSelect" onchange="renderPoster()">
+        <option value="">-- Select Date --</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Poster Area -->
+  <div id="posterArea">
+    <img src="logo.png" class="small-logo">
+    <div class="poster-header" id="posterHeader">
+      <div class="poster-school-name" id="outSchool">NAME OF SCHOOL</div>
+      <div class="poster-exam-title" id="outExam">SECOND TERM EXAM 2026-27</div>
+      <div class="poster-date-pill" id="outDateDay">08/12/2026 (ചൊവ്വ)</div>
+    </div>
+    <div class="poster-sub-link">www.almakthab.blogspot.com</div>
+
+    <div class="row-container" id="rowContainer">
+      <!-- Dynamically filled timetable rows -->
+    </div>
+
+    <div class="poster-footer">
+      <div class="footer-text">For Previous Exam Questions...>></div>
+      <img src="qr.png" class="qr-img">
+    </div>
+  </div>
+
+  <div class="external-link-card">
+    <a href="https://almakthab.blogspot.com/p/oldquestionpaper.html" target="_blank">Click Here for Previous Question Papers</a>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-green" onclick="shareWhatsApp()">💬 WhatsApp വഴി Share ചെയ്യുക</button>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFR1ldaI8kjWU1X6twfx2jZoV05S-_65RaWG3-KRK2lrobFcBgtYP_nML4GQLpzGo3QA/exec";
+  let timetableData = [];
+
+  const themeHeaderColors = ['#e2e8f0', '#dcfce7', '#fee2e2', '#f3e8ff', '#e0f2fe', '#ffccd5', '#ffedd5'];
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  async function fetchData() {
+    const medium = document.querySelector('input[name="medium"]:checked').value;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?medium=${medium}`);
+      timetableData = await res.json();
+      populateDates();
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  function populateDates() {
+    const dateSelect = document.getElementById('dateSelect');
+    const currentVal = dateSelect.value;
+    dateSelect.innerHTML = '<option value="">-- Select Date --</option>';
+    const uniqueDates = [...new Set(timetableData.map(item => item.date))];
+    uniqueDates.forEach(date => {
+      if(date) {
+        const option = document.createElement('option');
+        option.value = date;
+        option.textContent = date;
+        dateSelect.appendChild(option);
+      }
+    });
+    if(uniqueDates.includes(currentVal)) {
+      dateSelect.value = currentVal;
+    } else if(uniqueDates.length > 0) {
+      dateSelect.value = uniqueDates[0];
+    }
+    renderPoster();
+  }
+
+  fetchData();
+
+  function renderPoster() {
+    const schoolName = document.getElementById('schoolNameInput').value.trim() || 'SCHOOL NAME';
+    const medium = document.querySelector('input[name="medium"]:checked').value;
+    const selectedDate = document.getElementById('dateSelect').value;
+
+    let selectedClasses = [];
+    document.querySelectorAll('.cls-check:checked').forEach(cb => {
+      selectedClasses.push(...cb.value.split(','));
+    });
+    selectedClasses = [...new Set(selectedClasses)].sort((a,b) => Number(a) - Number(b));
+
+    document.getElementById('outSchool').textContent = schoolName;
+    document.getElementById('outExam').textContent = (medium === 'malayalam') ? 'അർദ്ധ വാർഷിക പരീക്ഷ 2026-27' : 'SECOND TERM EXAM 2026-27';
+
+    const dateIdx = document.getElementById('dateSelect').selectedIndex;
+    document.getElementById('posterHeader').style.backgroundColor = themeHeaderColors[dateIdx % themeHeaderColors.length];
+
+    const container = document.getElementById('rowContainer');
+    container.innerHTML = '';
+
+    if (!selectedDate || selectedClasses.length === 0) {
+      document.getElementById('outDateDay').textContent = 'Select Date & Class';
+      container.innerHTML = '<div style="text-align:center; padding:20px; font-weight:bold;">തീയതിയും ക്ലാസുകളും തിരഞ്ഞെടുക്കുക</div>';
+      return;
+    }
+
+    const filtered = timetableData.filter(item => item.date === selectedDate && selectedClasses.includes(item.classNum));
+    const dayName = filtered.length > 0 ? filtered[0].day : '';
+    document.getElementById('outDateDay').textContent = `${selectedDate} (${dayName})`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:20px; font-weight:bold;">തിരഞ്ഞെടുത്ത ക്ലാസുകൾക്ക് ഈ ദിവസം പരീക്ഷയില്ല</div>';
+      return;
+    }
+
+    filtered.forEach(row => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'class-row';
+      rowDiv.innerHTML = `
+        <div class="class-badge">${row.classNum}</div>
+        <div class="arrow-banner">
+          <div class="arrow-time">${row.time}</div>
+        </div>
+        <div class="subject-text">${row.subject}</div>
+      `;
+      container.appendChild(rowDiv);
+    });
+  }
+
+  async function shareWhatsApp() {
+    const poster = document.getElementById('posterArea');
+    const canvas = await html2canvas(poster, { scale: 2 });
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], 'timetable.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Exam Timetable',
+          text: 'Exam Timetable'
+        });
+      } else {
+        alert('വാട്സ്ആപ്പിലേക്ക് ലിങ്ക് പങ്കുവെക്കുന്നു.');
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent('Exam Timetable: https://almakthab.blogspot.com')}`);
+      }
+    });
+  }
+</script>
+</body>
+</html>
