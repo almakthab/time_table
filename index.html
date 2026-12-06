@@ -75,7 +75,7 @@
       text-transform: uppercase;
     }
 
-    /* Date and Day in Red */
+    /* Date and Day in Red Background, White Text */
     .poster-date-pill {
       background: #ff0000;
       color: #ffffff;
@@ -111,8 +111,8 @@
       padding: 8px 0;
       font-weight: 900;
       font-size: 14px;
-      color: #000000;
-      background-color: #00ffff;
+      color: #ffffff;
+      background-color: #1800ad;
       border-radius: 8px;
       text-transform: uppercase;
     }
@@ -139,31 +139,47 @@
       min-height: 50px;
     }
 
-    /* Class Badge (Green Background, White Text) */
+    /* Class Badge (Cyan Background, Black Text) */
     .class-badge {
       width: 44px;
       min-height: 50px;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       text-align: center;
-      color: #ffffff;
-      background-color: #1a0fec;
+      color: #000000;
+      background-color: #00ffff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
+    /* Arrow Banner with HTML2Canvas Compatible Pure CSS Triangle Pointer */
     .arrow-banner {
       width: 110px;
       background: #fefc00; /* Yellow Arrow Pointer */
-      clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
-      padding: 4px 14px 4px 2px;
+      padding: 4px 6px 4px 6px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      align-items: center;
       flex-shrink: 0;
-      min-height: 46px;
+      min-height: 50px;
+      position: relative;
+      margin-right: 15px; /* Arrow head space */
+    }
+
+    .arrow-banner::after {
+      content: "";
+      position: absolute;
+      right: -15px;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-top: 25px solid transparent;
+      border-bottom: 25px solid transparent;
+      border-left: 15px solid #fefc00;
+      z-index: 2;
     }
 
     .arrow-time {
@@ -171,6 +187,7 @@
       font-weight: 600;
       color: #0000ff;
       line-height: 1.2;
+      text-align: center;
     }
 
     .subject-text {
@@ -252,6 +269,7 @@
         <label class="checkbox-item"><input type="checkbox" value="1,2,3,4,5" class="cls-check" onchange="renderPoster()"> LP (1 മുതൽ 5 വരെ)</label>
         <label class="checkbox-item"><input type="checkbox" value="5,6,7" class="cls-check" checked onchange="renderPoster()"> UP (5 മുതൽ 7 വരെ)</label>
         <label class="checkbox-item"><input type="checkbox" value="8,9,10" class="cls-check" checked onchange="renderPoster()"> HS (8 മുതൽ 10 വരെ)</label>
+        <label class="checkbox-item"><input type="checkbox" value="11,12" class="cls-check" onchange="renderPoster()"> HSS (+1, +2)</label>
       </div>
     </div>
 
@@ -369,7 +387,7 @@
       return;
     }
 
-    const filtered = timetableData.filter(item => item.date === selectedDate && selectedClasses.includes(item.classNum));
+    const filtered = timetableData.filter(item => item.date === selectedDate && selectedClasses.includes(String(item.classNum)));
     const dayName = filtered.length > 0 ? filtered[0].day : '';
     document.getElementById('outDateDay').textContent = dayName ? `${selectedDate} (${dayName})` : selectedDate;
 
@@ -389,10 +407,15 @@
     container.appendChild(headerDiv);
 
     filtered.forEach(row => {
+      // Format 11 and 12 class numbers as +1 and +2
+      let displayClass = String(row.classNum);
+      if (displayClass === '11') displayClass = '+1';
+      if (displayClass === '12') displayClass = '+2';
+
       const rowDiv = document.createElement('div');
       rowDiv.className = 'class-row';
       rowDiv.innerHTML = `
-        <div class="class-badge">${row.classNum}</div>
+        <div class="class-badge">${displayClass}</div>
         <div class="arrow-banner">
           <div class="arrow-time">${row.time}</div>
         </div>
